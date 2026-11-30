@@ -41,13 +41,20 @@ const logoPath = logoSrc.startsWith('http')
 <script>
   const SESSION_KEY = 'nuar-intro-played';
   const introElement = document.getElementById('intro-animation');
+
+  const markIntroDone = () => {
+    document.documentElement.classList.add('nuar-intro-skip');
+    document.documentElement.dataset.nuarIntroDone = '1';
+    document.dispatchEvent(new CustomEvent('nuar:intro-done'));
+  };
+
   if (
     introElement &&
     (document.documentElement.classList.contains('nuar-intro-skip') ||
       sessionStorage.getItem(SESSION_KEY) === '1')
   ) {
-    document.documentElement.classList.add('nuar-intro-skip');
     introElement.remove();
+    markIntroDone();
   } else if (introElement) {
     try {
       sessionStorage.setItem(SESSION_KEY, '1');
@@ -60,11 +67,13 @@ const logoPath = logoSrc.startsWith('http')
     window.setTimeout(() => {
       document.body.style.overflow = '';
       window.setTimeout(() => {
-        document.documentElement.classList.add('nuar-intro-skip');
         introElement.classList.add('hidden');
         introElement.classList.remove('is-playing');
         introElement.remove();
+        markIntroDone();
       }, 300);
     }, 4700);
+  } else {
+    markIntroDone();
   }
 </script>

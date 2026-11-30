@@ -9,63 +9,57 @@ const isEn = lang === 'en';
 
 const copy = isEn
   ? {
-      title: 'We use cookies',
-      body: 'We use necessary cookies to make the site work, and optional analytics cookies (Google Analytics) to understand how people use Nuar Events. Analytics cookies are only activated if you accept them.',
-      accept: 'Accept analytics',
-      reject: 'Reject analytics',
-      necessary: 'Necessary cookies are always active.',
-      privacy: 'Privacy policy',
-      preferences: 'Cookie settings',
+      title: 'Cookies',
+      body: 'We use optional analytics cookies to improve Nuar Events. Necessary cookies stay on.',
+      accept: 'Accept',
+      reject: 'Reject',
+      privacy: 'Privacy',
+      preferences: 'Cookies',
     }
   : {
-      title: 'Usamos cookies',
-      body: 'Usamos cookies necesarias para que la web funcione y cookies analíticas opcionales (Google Analytics) para entender cómo se usa Nuar Events. Las analíticas solo se activan si las aceptas.',
-      accept: 'Aceptar analítica',
-      reject: 'Rechazar analítica',
-      necessary: 'Las cookies necesarias están siempre activas.',
-      privacy: 'Política de privacidad',
-      preferences: 'Configuración de cookies',
+      title: 'Cookies',
+      body: 'Usamos cookies analíticas opcionales para mejorar Nuar Events. Las necesarias siguen activas.',
+      accept: 'Aceptar',
+      reject: 'Rechazar',
+      privacy: 'Privacidad',
+      preferences: 'Cookies',
     };
-
 ---
 
 <div
   id="nuar-cookie-banner"
-  class="nuar-cookie-banner fixed inset-x-0 bottom-0 z-[80] hidden p-4 md:p-6"
+  class="nuar-cookie-banner fixed inset-x-0 bottom-0 z-[80] hidden p-3 md:p-4"
   role="dialog"
   aria-labelledby="nuar-cookie-title"
   aria-describedby="nuar-cookie-desc"
   hidden
 >
-  <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-olive-light/40 bg-[#F2EFEA] p-5 shadow-[0_16px_48px_rgb(41_34_5/25%)] md:p-6">
-    <div class="flex flex-col gap-2">
-      <h2 id="nuar-cookie-title" class="font-body text-lg font-semibold text-bark md:text-xl">
+  <div class="mx-auto flex w-full max-w-xl flex-col gap-3 rounded-xl border border-olive-light/40 bg-[#F2EFEA] px-3.5 py-3 shadow-[0_12px_32px_rgb(41_34_5/20%)] sm:flex-row sm:items-center sm:gap-4 sm:px-4">
+    <div class="min-w-0 flex-1">
+      <h2 id="nuar-cookie-title" class="font-body text-sm font-semibold text-bark">
         {copy.title}
       </h2>
-      <p id="nuar-cookie-desc" class="font-body text-sm leading-relaxed text-bark/85 md:text-base">
+      <p id="nuar-cookie-desc" class="mt-0.5 font-body text-xs leading-snug text-bark/80">
         {copy.body}
+        {' '}
+        <a href={privacyHref} class="underline underline-offset-2 hover:opacity-80">
+          {copy.privacy}
+        </a>
       </p>
-      <p class="font-body text-xs text-bark/65">{copy.necessary}</p>
-      <a
-        href={privacyHref}
-        class="w-fit font-body text-sm text-olive underline underline-offset-2 hover:opacity-80"
-      >
-        {copy.privacy}
-      </a>
     </div>
 
-    <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+    <div class="flex shrink-0 gap-2">
       <button
         type="button"
         data-cookie-reject
-        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-olive/30 bg-transparent px-4 py-2 font-body text-sm font-bold text-olive transition-colors hover:bg-stone-light/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
+        class="inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border border-olive/30 bg-transparent px-3 py-1.5 font-body text-xs font-bold text-olive transition-colors hover:bg-stone-light/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
       >
         {copy.reject}
       </button>
       <button
         type="button"
         data-cookie-accept
-        class="btn-primary-fill inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border-[0.8px] border-transparent px-4 py-2 font-body text-sm font-bold text-stone-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
+        class="btn-primary-fill inline-flex min-h-9 cursor-pointer items-center justify-center rounded-md border-[0.8px] border-transparent px-3 py-1.5 font-body text-xs font-bold text-stone-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
       >
         {copy.accept}
       </button>
@@ -77,7 +71,7 @@ const copy = isEn
   type="button"
   id="nuar-cookie-settings"
   data-cookie-settings
-  class="fixed bottom-4 left-4 z-[70] hidden rounded-full border border-olive/25 bg-[#F2EFEA]/95 px-3 py-2 font-body text-xs font-medium text-olive shadow-sm backdrop-blur-sm transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive md:bottom-6 md:left-6"
+  class="fixed bottom-3 left-3 z-[70] hidden rounded-full border border-olive/25 bg-[#F2EFEA]/95 px-2.5 py-1.5 font-body text-[11px] font-medium text-olive shadow-sm backdrop-blur-sm transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive md:bottom-5 md:left-5"
   hidden
 >
   {copy.preferences}
@@ -91,6 +85,32 @@ const copy = isEn
     readConsent,
     trackEvent,
   } from '../../scripts/analytics';
+
+  function introIsDone(): boolean {
+    return (
+      document.documentElement.dataset.nuarIntroDone === '1' ||
+      document.documentElement.classList.contains('nuar-intro-skip') ||
+      !document.getElementById('intro-animation')
+    );
+  }
+
+  function whenIntroDone(callback: () => void) {
+    if (introIsDone()) {
+      callback();
+      return;
+    }
+
+    const onDone = () => {
+      cleanup();
+      callback();
+    };
+    const cleanup = () => {
+      document.removeEventListener('nuar:intro-done', onDone);
+      window.clearTimeout(fallback);
+    };
+    const fallback = window.setTimeout(onDone, 5500);
+    document.addEventListener('nuar:intro-done', onDone, { once: true });
+  }
 
   function initCookieConsent() {
     const banner = document.getElementById('nuar-cookie-banner');
@@ -151,8 +171,10 @@ const copy = isEn
     }
 
     const consent = readConsent();
-    if (!consent) showBanner();
-    else {
+    if (!consent) {
+      // Never interrupt the home intro animation.
+      whenIntroDone(showBanner);
+    } else {
       hideBanner();
       if (consent.analytics) loadGoogleAnalytics();
     }
