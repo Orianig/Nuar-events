@@ -13,6 +13,7 @@ interface Props {
   class?: string;
   loadingLabel?: string;
   preview?: 'active' | 'disabled' | 'loading';
+  'data-analytics'?: string;
 }
 
 const {
@@ -28,6 +29,7 @@ const {
   class: className = '',
   loadingLabel = 'Cargando...',
   preview,
+  'data-analytics': dataAnalytics,
 } = Astro.props;
 
 const linkRel =
@@ -117,6 +119,7 @@ const Tag = href && !isInactive ? 'a' : 'button';
   disabled={Tag === 'button' ? isInactive : undefined}
   aria-disabled={Tag === 'a' && isInactive ? 'true' : undefined}
   aria-busy={isLoading ? 'true' : undefined}
+  data-analytics={dataAnalytics}
 >
   {
     isLoading ? (

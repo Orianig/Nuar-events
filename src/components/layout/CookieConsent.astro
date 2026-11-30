@@ -1,0 +1,163 @@
+---
+interface Props {
+  lang?: 'es' | 'en';
+  privacyHref?: string;
+}
+
+const { lang = 'es', privacyHref = '/politica-de-privacidad' } = Astro.props as Props;
+const isEn = lang === 'en';
+
+const copy = isEn
+  ? {
+      title: 'We use cookies',
+      body: 'We use necessary cookies to make the site work, and optional analytics cookies (Google Analytics) to understand how people use Nuar Events. Analytics cookies are only activated if you accept them.',
+      accept: 'Accept analytics',
+      reject: 'Reject analytics',
+      necessary: 'Necessary cookies are always active.',
+      privacy: 'Privacy policy',
+      preferences: 'Cookie settings',
+    }
+  : {
+      title: 'Usamos cookies',
+      body: 'Usamos cookies necesarias para que la web funcione y cookies analíticas opcionales (Google Analytics) para entender cómo se usa Nuar Events. Las analíticas solo se activan si las aceptas.',
+      accept: 'Aceptar analítica',
+      reject: 'Rechazar analítica',
+      necessary: 'Las cookies necesarias están siempre activas.',
+      privacy: 'Política de privacidad',
+      preferences: 'Configuración de cookies',
+    };
+
+---
+
+<div
+  id="nuar-cookie-banner"
+  class="nuar-cookie-banner fixed inset-x-0 bottom-0 z-[80] hidden p-4 md:p-6"
+  role="dialog"
+  aria-labelledby="nuar-cookie-title"
+  aria-describedby="nuar-cookie-desc"
+  hidden
+>
+  <div class="mx-auto flex w-full max-w-3xl flex-col gap-4 rounded-2xl border border-olive-light/40 bg-[#F2EFEA] p-5 shadow-[0_16px_48px_rgb(41_34_5/25%)] md:p-6">
+    <div class="flex flex-col gap-2">
+      <h2 id="nuar-cookie-title" class="font-body text-lg font-semibold text-bark md:text-xl">
+        {copy.title}
+      </h2>
+      <p id="nuar-cookie-desc" class="font-body text-sm leading-relaxed text-bark/85 md:text-base">
+        {copy.body}
+      </p>
+      <p class="font-body text-xs text-bark/65">{copy.necessary}</p>
+      <a
+        href={privacyHref}
+        class="w-fit font-body text-sm text-olive underline underline-offset-2 hover:opacity-80"
+      >
+        {copy.privacy}
+      </a>
+    </div>
+
+    <div class="flex flex-col gap-2 sm:flex-row sm:justify-end">
+      <button
+        type="button"
+        data-cookie-reject
+        class="inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-olive/30 bg-transparent px-4 py-2 font-body text-sm font-bold text-olive transition-colors hover:bg-stone-light/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
+      >
+        {copy.reject}
+      </button>
+      <button
+        type="button"
+        data-cookie-accept
+        class="btn-primary-fill inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border-[0.8px] border-transparent px-4 py-2 font-body text-sm font-bold text-stone-light focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive"
+      >
+        {copy.accept}
+      </button>
+    </div>
+  </div>
+</div>
+
+<button
+  type="button"
+  id="nuar-cookie-settings"
+  data-cookie-settings
+  class="fixed bottom-4 left-4 z-[70] hidden rounded-full border border-olive/25 bg-[#F2EFEA]/95 px-3 py-2 font-body text-xs font-medium text-olive shadow-sm backdrop-blur-sm transition-opacity hover:opacity-90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-olive md:bottom-6 md:left-6"
+  hidden
+>
+  {copy.preferences}
+</button>
+
+<script>
+  import {
+    applyConsent,
+    initAnalyticsInteractions,
+    loadGoogleAnalytics,
+    readConsent,
+    trackEvent,
+  } from '../../scripts/analytics';
+
+  function initCookieConsent() {
+    const banner = document.getElementById('nuar-cookie-banner');
+    if (!banner) return;
+
+    const floatingSettings = document.getElementById('nuar-cookie-settings');
+    const acceptBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-accept]');
+    const rejectBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-reject]');
+
+    const showBanner = () => {
+      banner.hidden = false;
+      banner.classList.remove('hidden');
+      if (floatingSettings) {
+        floatingSettings.hidden = true;
+        floatingSettings.classList.add('hidden');
+      }
+    };
+
+    const hideBanner = () => {
+      banner.hidden = true;
+      banner.classList.add('hidden');
+      if (floatingSettings) {
+        floatingSettings.hidden = false;
+        floatingSettings.classList.remove('hidden');
+      }
+    };
+
+    if (banner.dataset.ready !== '1') {
+      banner.dataset.ready = '1';
+
+      acceptBtn?.addEventListener('click', () => {
+        applyConsent(true);
+        hideBanner();
+      });
+
+      rejectBtn?.addEventListener('click', () => {
+        applyConsent(false);
+        hideBanner();
+      });
+
+      document.querySelectorAll<HTMLElement>('[data-cookie-settings]').forEach((btn) => {
+        if (btn.dataset.cookieBound === '1') return;
+        btn.dataset.cookieBound = '1';
+        btn.addEventListener('click', () => showBanner());
+      });
+
+      window.__nuarAnalytics = {
+        getConsent: readConsent,
+        setConsent: (analytics: boolean) => {
+          applyConsent(analytics);
+          hideBanner();
+        },
+        openPreferences: showBanner,
+        track: trackEvent,
+      };
+
+      initAnalyticsInteractions();
+    }
+
+    const consent = readConsent();
+    if (!consent) showBanner();
+    else {
+      hideBanner();
+      if (consent.analytics) loadGoogleAnalytics();
+    }
+  }
+
+  initCookieConsent();
+  document.addEventListener('astro:page-load', initCookieConsent);
+</script>

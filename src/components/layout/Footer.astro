@@ -8,6 +8,7 @@ const {
   sloganLine2 = 'final, la vida se mide en ellos',
   followUs = 'SÍGUENOS',
   privacy = 'Política de privacidad',
+  cookieSettings = 'Configuración de cookies',
   currentLang = 'es',
   base = '',
 } = Astro.props as FooterProps;
@@ -75,12 +76,21 @@ const socialLinks = [
           }
         </div>
 
-        <a
-          href={hrefPrivacy}
-          class="font-body text-sm text-sand/80 underline-offset-2 transition-opacity hover:text-sand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand"
-        >
-          {privacy}
-        </a>
+        <div class="flex flex-col items-center gap-2">
+          <a
+            href={hrefPrivacy}
+            class="font-body text-sm text-sand/80 underline-offset-2 transition-opacity hover:text-sand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand"
+          >
+            {privacy}
+          </a>
+          <button
+            type="button"
+            data-cookie-settings
+            class="cursor-pointer border-0 bg-transparent p-0 font-body text-sm text-sand/80 underline-offset-2 transition-opacity hover:text-sand hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sand"
+          >
+            {cookieSettings}
+          </button>
+        </div>
       </div>
     </div>
     </div>

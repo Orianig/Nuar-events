@@ -105,6 +105,7 @@ export interface FooterProps {
   sloganLine2?: string;
   followUs?: string;
   privacy?: string;
+  cookieSettings?: string;
   currentLang?: Lang;
   base?: string;
 }

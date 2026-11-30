@@ -36,6 +36,7 @@ export const es: Translations = {
     sloganLine2: 'final, la vida se mide en ellos',
     followUs: 'SÍGUENOS',
     privacy: 'Política de privacidad',
+    cookieSettings: 'Configuración de cookies',
   },
   pages: {
     home: {

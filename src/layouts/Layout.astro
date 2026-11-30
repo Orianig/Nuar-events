@@ -1,5 +1,6 @@
 ---
 import '../styles/global.css';
+import CookieConsent from '../components/layout/CookieConsent.astro';
 import type { LayoutProps } from '../types';
 import {
   DEFAULT_OG_IMAGE,
@@ -17,6 +18,9 @@ const {
   image = DEFAULT_OG_IMAGE,
   jsonLd,
 } = Astro.props as LayoutProps;
+
+const privacyHref =
+  lang === 'en' ? '/en/politica-de-privacidad' : '/politica-de-privacidad';
 
 const pageTitle = buildPageTitle(title);
 const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : '';
@@ -81,5 +85,6 @@ const structuredData = noindex
 	</head>
 	<body>
 		<slot />
+		<CookieConsent lang={lang} privacyHref={privacyHref} />
 	</body>
 </html>

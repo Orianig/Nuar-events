@@ -36,6 +36,7 @@ export const en: Translations = {
     sloganLine2: 'the end, life is measured by them',
     followUs: 'FOLLOW US',
     privacy: 'Privacy policy',
+    cookieSettings: 'Cookie settings',
   },
   pages: {
     home: {

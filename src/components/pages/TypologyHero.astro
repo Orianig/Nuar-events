@@ -108,6 +108,7 @@ const resolvedAlt =
             variant="ghost"
             size="lg"
             class="w-full md:w-auto"
+            data-analytics={hasDossier ? 'download_dossier' : undefined}
           >
             {ctaSecondary}
             <Download class="size-4 shrink-0" stroke-width={1.8} aria-hidden="true" />

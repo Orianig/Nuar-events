@@ -59,6 +59,7 @@ export interface Translations {
     sloganLine2: string;
     followUs: string;
     privacy: string;
+    cookieSettings: string;
   };
   pages: {
     home: { title: string };
