@@ -32,6 +32,8 @@ jobs:
 
       - name: Build
         run: npm run build
+        env:
+          PUBLIC_GTM_ID: GTM-TLVZ3TRQ
 
       - name: Copy CNAME to deploy root
         run: cp CNAME dist/CNAME
