@@ -70,3 +70,20 @@ body {
   background-color: var(--color-stone);
   color: var(--color-bark);
 }
+
+a,
+button,
+summary,
+[role='button'],
+label[for],
+input[type='checkbox'],
+input[type='radio'],
+select {
+  cursor: pointer;
+}
+
+button:disabled,
+a[aria-disabled='true'],
+[aria-disabled='true'] {
+  cursor: not-allowed;
+}
