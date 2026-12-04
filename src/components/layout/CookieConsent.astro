@@ -74,6 +74,8 @@ const copy = isEn
     updateConsentMode,
   } from '../../scripts/analytics';
 
+  let cancelPendingShow: (() => void) | null = null;
+
   function introIsDone(): boolean {
     return (
       document.documentElement.dataset.nuarIntroDone === '1' ||
@@ -95,24 +97,30 @@ const copy = isEn
     const cleanup = () => {
       document.removeEventListener('nuar:intro-done', onDone);
       window.clearTimeout(fallback);
+      if (cancelPendingShow === cleanup) cancelPendingShow = null;
     };
     const fallback = window.setTimeout(onDone, 5500);
-    document.addEventListener('nuar:intro-done', onDone, { once: true });
+    document.addEventListener('nuar:intro-done', onDone);
+    cancelPendingShow = cleanup;
   }
 
   function initCookieConsent() {
     const banner = document.getElementById('nuar-cookie-banner');
     if (!banner) return;
 
-    const acceptBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-accept]');
-    const rejectBtn = banner.querySelector<HTMLButtonElement>('[data-cookie-reject]');
-
     const showBanner = () => {
       banner.hidden = false;
       banner.classList.remove('hidden');
     };
 
+    const maybeShowBanner = () => {
+      if (readConsent()) return;
+      showBanner();
+    };
+
     const hideBanner = () => {
+      cancelPendingShow?.();
+      cancelPendingShow = null;
       banner.hidden = true;
       banner.classList.add('hidden');
     };
@@ -120,20 +128,26 @@ const copy = isEn
     if (banner.dataset.ready !== '1') {
       banner.dataset.ready = '1';
 
-      acceptBtn?.addEventListener('click', () => {
-        applyConsent(true);
-        hideBanner();
+      banner.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+
+        if (target.closest('[data-cookie-accept]')) {
+          applyConsent(true);
+          hideBanner();
+          return;
+        }
+        if (target.closest('[data-cookie-reject]')) {
+          applyConsent(false);
+          hideBanner();
+        }
       });
 
-      rejectBtn?.addEventListener('click', () => {
-        applyConsent(false);
-        hideBanner();
-      });
-
-      document.querySelectorAll<HTMLElement>('[data-cookie-settings]').forEach((btn) => {
-        if (btn.dataset.cookieBound === '1') return;
-        btn.dataset.cookieBound = '1';
-        btn.addEventListener('click', () => showBanner());
+      document.addEventListener('click', (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        if (!target.closest('[data-cookie-settings]')) return;
+        showBanner();
       });
 
       window.__nuarAnalytics = {
@@ -150,12 +164,15 @@ const copy = isEn
     }
 
     const consent = readConsent();
-    if (!consent) {
-      whenIntroDone(showBanner);
-    } else {
+    if (consent) {
       hideBanner();
       updateConsentMode(consent.analytics);
+      return;
     }
+
+    if (document.documentElement.dataset.nuarCookieShowQueued === '1') return;
+    document.documentElement.dataset.nuarCookieShowQueued = '1';
+    whenIntroDone(maybeShowBanner);
   }
 
   initCookieConsent();
