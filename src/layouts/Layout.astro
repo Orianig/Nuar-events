@@ -21,6 +21,7 @@ const {
 
 const privacyHref =
   lang === 'en' ? '/en/politica-de-privacidad' : '/politica-de-privacidad';
+const gtmId = (import.meta.env.PUBLIC_GTM_ID as string | undefined)?.trim() || '';
 
 const pageTitle = buildPageTitle(title);
 const siteOrigin = Astro.site ? Astro.site.toString().replace(/\/$/, '') : '';
@@ -50,6 +51,35 @@ const structuredData = noindex
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width" />
+		{gtmId && (
+			<>
+				<script is:inline define:vars={{ gtmId }}>
+					window.dataLayer = window.dataLayer || [];
+					function gtag(){dataLayer.push(arguments);}
+					gtag('consent', 'default', {
+						ad_storage: 'denied',
+						ad_user_data: 'denied',
+						ad_personalization: 'denied',
+						analytics_storage: 'denied',
+						wait_for_update: 500
+					});
+					try {
+						var saved = JSON.parse(localStorage.getItem('nuar-cookie-consent') || 'null');
+						if (saved && saved.analytics === true) {
+							gtag('consent', 'update', {
+								ad_storage: 'granted',
+								ad_user_data: 'granted',
+								ad_personalization: 'granted',
+								analytics_storage: 'granted'
+							});
+						}
+					} catch (e) {}
+					gtag('js', new Date());
+					window.dataLayer.push({'gtm.start': new Date().getTime(), event: 'gtm.js'});
+				</script>
+				<script is:inline async src={`https://www.googletagmanager.com/gtm.js?id=${gtmId}`}></script>
+			</>
+		)}
 		<link rel="icon" href="/favicon.png" type="image/png" sizes="192x192" />
 		<link rel="icon" href="/favicon-48.png" type="image/png" sizes="48x48" />
 		<link rel="icon" href="/logos/publicLogo.png" type="image/png" sizes="192x192" />
@@ -84,6 +114,17 @@ const structuredData = noindex
 		))}
 	</head>
 	<body>
+		{gtmId && (
+			<noscript>
+				<iframe
+					src={`https://www.googletagmanager.com/ns.html?id=${gtmId}`}
+					height="0"
+					width="0"
+					style="display:none;visibility:hidden"
+					title="Google Tag Manager"
+				></iframe>
+			</noscript>
+		)}
 		<slot />
 		<CookieConsent lang={lang} privacyHref={privacyHref} />
 	</body>

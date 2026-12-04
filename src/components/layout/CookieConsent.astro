@@ -81,9 +81,9 @@ const copy = isEn
   import {
     applyConsent,
     initAnalyticsInteractions,
-    loadGoogleAnalytics,
     readConsent,
     trackEvent,
+    updateConsentMode,
   } from '../../scripts/analytics';
 
   function introIsDone(): boolean {
@@ -176,7 +176,7 @@ const copy = isEn
       whenIntroDone(showBanner);
     } else {
       hideBanner();
-      if (consent.analytics) loadGoogleAnalytics();
+      updateConsentMode(consent.analytics);
     }
   }
 

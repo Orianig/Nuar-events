@@ -8,7 +8,7 @@ export type ConsentState = {
 
 declare global {
   interface Window {
-    dataLayer?: Record<string, unknown>[]
+    dataLayer?: unknown[]
     gtag?: (...args: unknown[]) => void
     __nuarAnalytics?: {
       getConsent: () => ConsentState | null
@@ -57,75 +57,36 @@ export function writeConsent(analytics: boolean): ConsentState {
   return state
 }
 
-function ensureDataLayer() {
+function ensureGtag() {
   window.dataLayer = window.dataLayer || []
   if (typeof window.gtag !== 'function') {
     window.gtag = function gtag(...args: unknown[]) {
-      window.dataLayer?.push(args as unknown as Record<string, unknown>)
+      window.dataLayer?.push(args)
     }
   }
 }
 
-function loadGtm(): void {
-  const id = gtmId()
-  if (!id || document.getElementById('nuar-gtm')) return
-
-  ensureDataLayer()
-  window.dataLayer?.push({
-    'gtm.start': new Date().getTime(),
-    event: 'gtm.js',
+export function updateConsentMode(analytics: boolean): void {
+  ensureGtag()
+  window.gtag?.('consent', 'update', {
+    ad_storage: analytics ? 'granted' : 'denied',
+    ad_user_data: analytics ? 'granted' : 'denied',
+    ad_personalization: analytics ? 'granted' : 'denied',
+    analytics_storage: analytics ? 'granted' : 'denied',
   })
-
-  const script = document.createElement('script')
-  script.id = 'nuar-gtm'
-  script.async = true
-  script.src = `https://www.googletagmanager.com/gtm.js?id=${encodeURIComponent(id)}`
-  document.head.appendChild(script)
-
-  if (!document.getElementById('nuar-gtm-ns')) {
-    const noscript = document.createElement('noscript')
-    noscript.id = 'nuar-gtm-ns'
-    noscript.innerHTML = `<iframe src="https://www.googletagmanager.com/ns.html?id=${encodeURIComponent(id)}" height="0" width="0" style="display:none;visibility:hidden" title="Google Tag Manager"></iframe>`
-    document.body.insertBefore(noscript, document.body.firstChild)
-  }
 }
 
-function loadGa4Direct(): void {
-  const id = gaMeasurementId()
-  if (!id || document.getElementById('nuar-ga4')) return
-
-  ensureDataLayer()
-  window.gtag?.('js', new Date())
-  window.gtag?.('config', id, {
-    anonymize_ip: true,
-    send_page_view: true,
-  })
-
-  const script = document.createElement('script')
-  script.id = 'nuar-ga4'
-  script.async = true
-  script.src = `https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(id)}`
-  document.head.appendChild(script)
-}
-
+/** Kept for compatibility with CookieConsent imports. GTM now loads from Layout head. */
 export function loadGoogleAnalytics(): void {
-  if (!hasAnalyticsConfig()) return
-  ensureDataLayer()
-  window.gtag?.('js', new Date())
-  loadGtm()
-  // Only load direct GA4 if GTM is not configured (avoid double tracking)
-  if (!gtmId()) loadGa4Direct()
+  updateConsentMode(true)
 }
 
 export function disableGoogleAnalytics(): void {
-  ensureDataLayer()
+  updateConsentMode(false)
   const gaId = gaMeasurementId()
   if (gaId) {
     ;(window as Window & Record<string, unknown>)[`ga-disable-${gaId}`] = true
   }
-  document.getElementById('nuar-gtm')?.remove()
-  document.getElementById('nuar-ga4')?.remove()
-  document.getElementById('nuar-gtm-ns')?.remove()
 }
 
 export function trackEvent(
@@ -136,7 +97,7 @@ export function trackEvent(
   if (!consent?.analytics) return
   if (!hasAnalyticsConfig()) return
 
-  ensureDataLayer()
+  ensureGtag()
   window.dataLayer?.push({
     event: eventName,
     ...params,
@@ -197,10 +158,6 @@ export function initAnalyticsInteractions(): void {
 
 export function applyConsent(analytics: boolean): ConsentState {
   const state = writeConsent(analytics)
-  if (analytics) {
-    loadGoogleAnalytics()
-  } else {
-    disableGoogleAnalytics()
-  }
+  updateConsentMode(analytics)
   return state
 }
